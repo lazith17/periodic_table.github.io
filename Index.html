@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Periodic Table</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 10px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Dark Mode (Default) */
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .container {
+            background: rgba(30, 30, 46, 0.95);
+            color: #e0e0e0;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        body.dark-mode h1 {
+            color: #8b9cff;
+        }
+
+        body.dark-mode .subtitle {
+            color: #b0b0b0;
+        }
+
+        body.dark-mode .info-panel {
+            background: linear-gradient(135deg, #2d3561, #1f2544);
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .legend {
+            background: #1e1e30;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .legend-item {
+            color: #d0d0d0;
+        }
+
+        body.dark-mode .theme-toggle {
+            background: rgba(139, 156, 255, 0.2);
+        }
+
+        body.dark-mode .theme-toggle:hover {
+            background: rgba(139, 156, 255, 0.3);
+        }
+
+        body.dark-mode .atom-container {
+            background: rgba(30, 30, 46, 0.5);
+        }
+
+        /* Light Mode */
+        body.light-mode {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+
+        body.light-mode .container {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        body.light-mode h1 {
+            color: #667eea;
+        }
+
+        body.light-mode .subtitle {
+            color: #666;
+        }
+
+        body.light-mode .info-panel {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        body.light-mode .legend {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        body.light-mode .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        body.light-mode .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        body.light-mode .atom-container {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            border-radius: 20px;
+            padding: 20px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .header {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 8px;
+            font-weight: 700;
+            transition: color 0.3s ease;
+            padding: 0 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1em;
+            transition: color 0.3s ease;
+            padding: 0 10px;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 18px;
+            cursor: pointer;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            color: inherit;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.98);
+        }
+
+        .periodic-table {
+            display: grid;
+            grid-template-columns: repeat(18, 1fr);
+            gap: 3px;
+            margin-bottom: 20px;
+        }
+
+        .element {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 6px;
+            position: relative;
+            border: 2px solid transparent;
+            font-size: 0.7em;
+        }
+
+        .element:hover {
+            transform: scale(1.15);
+            z-index: 10;
+            box-shadow: 0 8px 20px rgba(139, 156, 255, 0.5);
+            border-color: #8b9cff;
+        }
+
+        body.light-mode .element:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            border-color: #fff;
+        }
+
+        .element .number {
+            font-size: 0.65em;
+            font-weight: 600;
+            position: absolute;
+            top: 2px;
+            left: 4px;
+            opacity: 0.85;
+        }
+
+        .element .symbol {
+            font-size: 1.6em;
+            font-weight: 700;
+            margin: 4px 0;
+        }
+
+        .element .name {
+            font-size: 0.6em;
+            font-weight: 500;
+            text-align: center;
+            opacity: 0.9;
+            line-height: 1.1;
+        }
+
+        .element .mass {
+            font-size: 0.55em;
+            position: absolute;
+            bottom: 2px;
+            opacity: 0.8;
+        }
+
+        /* Element Categories */
+        .alkali-metal { background: linear-gradient(135deg, #ff6b6b, #ff8787); color: white; }
+        .alkaline-earth { background: linear-gradient(135deg, #ffd93d, #ffec9e); color: #1a1a2e; }
+        .transition-metal { background: linear-gradient(135deg, #a8dadc, #c8e6e8); color: #1a1a2e; }
+        .post-transition { background: linear-gradient(135deg, #95e1d3, #b8f3e8); color: #1a1a2e; }
+        .metalloid { background: linear-gradient(135deg, #f38181, #f5a3a3); color: white; }
+        .nonmetal { background: linear-gradient(135deg, #6c5ce7, #a29bfe); color: white; }
+        .halogen { background: linear-gradient(135deg, #00b894, #55efc4); color: white; }
+        .noble-gas { background: linear-gradient(135deg, #74b9ff, #a8e6ff); color: #1a1a2e; }
+        .lanthanide { background: linear-gradient(135deg, #fd79a8, #fdacbe); color: white; }
+        .actinide { background: linear-gradient(135deg, #e17055, #f0a18f); color: white; }
+
+        .empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .empty:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Info Panel */
+        .info-panel {
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            min-height: 200px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-panel h2 {
+            font-size: 2em;
+            margin-bottom: 12px;
+            grid-column: 1 / -1;
+        }
+
+        .info-panel .detail {
+            margin: 8px 0;
+            font-size: 1em;
+            line-height: 1.6;
+        }
+
+        .info-panel .detail strong {
+            display: inline-block;
+            width: 180px;
+            opacity: 0.9;
+        }
+
+        /* Atom Visualization */
+        .atom-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .atom-view {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 10px;
+        }
+
+        .nucleus {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #ffeb3b, #ff9800);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(255, 152, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.7em;
+            color: #333;
+            z-index: 10;
+        }
+
+        .electron-shell {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid rgba(139, 156, 255, 0.4);
+            border-radius: 50%;
+            animation: rotate 10s linear infinite;
+        }
+
+        body.light-mode .electron-shell {
+            border-color: rgba(102, 126, 234, 0.4);
+        }
+
+        .electron-shell.shell-1 {
+            width: 60px;
+            height: 60px;
+            animation-duration: 3s;
+        }
+
+        .electron-shell.shell-2 {
+            width: 100px;
+            height: 100px;
+            animation-duration: 5s;
+        }
+
+        .electron-shell.shell-3 {
+            width: 140px;
+            height: 140px;
+            animation-duration: 7s;
+        }
+
+        .electron-shell.shell-4 {
+            width: 180px;
+            height: 180px;
+            animation-duration: 9s;
+        }
+
+        .electron {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, #4CAF50, #2196F3);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.8);
+            animation: glow 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes rotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(76, 175, 80, 0.5); }
+            to { box-shadow: 0 0 15px rgba(76, 175, 80, 1); }
+        }
+
+        .shell-info {
+            text-align: center;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85em;
+        }
+
+        .legend-color {
+            width: 25px;
+            height: 25px;
+            border-radius: 5px;
+            flex-shrink: 0;
+        }
+
+        .placeholder-text {
+            text-align: center;
+            font-size: 1.2em;
+            opacity: 0.8;
+            grid-column: 1 / -1;
+        }
+
+        /* Tablet Responsive */
+        @media (max-width: 1200px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .element {
+                font-size: 0.55em;
+            }
+
+            .info-panel {
+                padding: 20px;
+                min-height: 180px;
+                grid-template-columns: 1fr;
+            }
+
+            .info-panel h2 {
+                font-size: 1.6em;
+            }
+
+            .info-panel .detail {
+                font-size: 0.9em;
+            }
+
+            .atom-view {
+                width: 180px;
+                height: 180px;
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+
+            .container {
+                padding: 10px;
+                border-radius: 15px;
+            }
+
+            .header {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .theme-toggle {
+                position: static;
+                font-size: 0.95em;
+                padding: 8px 15px;
+            }
+
+            h1 {
+                font-size: 1.3em;
+                margin-bottom: 5px;
+            }
+
+            .subtitle {
+                font-size: 0.85em;
+                margin-bottom: 15px;
+            }
+
+            .periodic-table {
+                gap: 2px;
+            }
+
+            .element {
+                font-size: 0.38em;
+                border-radius: 4px;
+                padding: 3px;
+            }
+
+            .element .number {
+                font-size: 0.6em;
+                top: 1px;
+                left: 2px;
+            }
+
+            .element .symbol {
+                font-size: 1.4em;
+                margin: 2px 0;
+            }
+
+            .element .name {
+                font-size: 0.55em;
+            }
+
+            .element .mass {
+                font-size: 0.5em;
+                bottom: 1px;
+            }
+
+            .element:hover {
+                transform: scale(1.3);
+            }
+
+            .info-panel {
+                padding: 15px;
+                min-height: 150px;
+                margin-top: 15px;
+                grid-template-columns: 1fr;
+            }
+
+            .info-panel h2 {
+                font-size: 1.3em;
+                margin-bottom: 10px;
+            }
+
+            .info-panel .detail {
+                font-size: 0.85em;
+                margin: 6px 0;
+            }
+
+            .info-panel .detail strong {
+                width: 100%;
+                display: block;
+                margin-bottom: 3px;
+            }
+
+            .atom-view {
+                width: 150px;
+                height: 150px;
+            }
+
+            .nucleus {
+                width: 30px;
+                height: 30px;
+                font-size: 0.6em;
+            }
+
+            .electron-shell.shell-1 { width: 50px; height: 50px; }
+            .electron-shell.shell-2 { width: 80px; height: 80px; }
+            .electron-shell.shell-3 { width: 110px; height: 110px; }
+            .electron-shell.shell-4 { width: 140px; height: 140px; }
+
+            .electron {
+                width: 8px;
+                height: 8px;
+            }
+
+            .legend {
+                gap: 8px;
+                padding: 12px;
+            }
+
+            .legend-item {
+                font-size: 0.75em;
+                gap: 5px;
+            }
+
+            .legend-color {
+                width: 20px;
+                height: 20px;
+            }
+
+            .placeholder-text {
+                font-size: 1em;
+            }
+        }
+
+        /* Extra Small Mobile */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.1em;
+            }
+
+            .subtitle {
+                font-size: 0.75em;
+            }
+
+            .element {
+                font-size: 0.32em;
+            }
+
+            .periodic-table {
+                gap: 1.5px;
+            }
+
+            .info-panel h2 {
+                font-size: 1.1em;
+            }
+
+            .info-panel .detail {
+                font-size: 0.75em;
+            }
+
+            .atom-view {
+                width: 120px;
+                height: 120px;
+            }
+
+            .nucleus {
+                width: 25px;
+                height: 25px;
+                font-size: 0.5em;
+            }
+
+            .electron-shell.shell-1 { width: 40px; height: 40px; }
+            .electron-shell.shell-2 { width: 65px; height: 65px; }
+            .electron-shell.shell-3 { width: 90px; height: 90px; }
+            .electron-shell.shell-4 { width: 115px; height: 115px; }
+
+            .electron {
+                width: 6px;
+                height: 6px;
+            }
+
+            .legend-item {
+                font-size: 0.7em;
+            }
+        }
+
+        /* Landscape Mobile */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .container {
+                padding: 8px;
+            }
+
+            h1 {
+                font-size: 1.2em;
+            }
+
+            .subtitle {
+                font-size: 0.8em;
+                margin-bottom: 10px;
+            }
+
+            .element {
+                font-size: 0.45em;
+            }
+
+            .info-panel {
+                min-height: 120px;
+                padding: 12px;
+            }
+
+            .atom-view {
+                width: 100px;
+                height: 100px;
+            }
+
+            .legend {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+    <div class="container">
+        <div class="header">
+            <h1>⚛️ Interactive Periodic Table</h1>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                <span id="themeIcon">☀️</span>
+                <span id="themeText">Light</span>
+            </button>
+            <p class="subtitle">Click on any element to see detailed information and atom visualization</p>
+        </div>
+        
+        <div class="periodic-table" id="periodicTable"></div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color alkali-metal"></div>
+                <span>Alkali Metals</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color alkaline-earth"></div>
+                <span>Alkaline Earth</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color transition-metal"></div>
+                <span>Transition Metals</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color post-transition"></div>
+                <span>Post-transition</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color metalloid"></div>
+                <span>Metalloids</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color nonmetal"></div>
+                <span>Nonmetals</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color halogen"></div>
+                <span>Halogens</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color noble-gas"></div>
+                <span>Noble Gases</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color lanthanide"></div>
+                <span>Lanthanides</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color actinide"></div>
+                <span>Actinides</span>
+            </div>
+        </div>
+
+        <div class="info-panel" id="infoPanel">
+            <p class="placeholder-text">👆 Click on an element to view its properties and atom structure</p>
+        </div>
+    </div>
+
+    <script>
+        const elements = [
+            // Period 1
+            {number: 1, symbol: 'H', name: 'Hydrogen', mass: '1.008', category: 'nonmetal', config: '1s¹', group: 1, period: 1, electrons: [1],
+             description: 'The lightest and most abundant element in the universe. Essential for life and fusion reactions in stars.'},
+            {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, 
+            {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true},
+            {number: 2, symbol: 'He', name: 'Helium', mass: '4.003', category: 'noble-gas', config: '1s²', group: 18, period: 1, electrons: [2],
+             description: 'Second lightest element. Used in balloons, diving tanks, and cooling superconducting magnets.'},
+            
+            // Period 2
+            {number: 3, symbol: 'Li', name: 'Lithium', mass: '6.941', category: 'alkali-metal', config: '[He] 2s¹', group: 1, period: 2, electrons: [2, 1],
+             description: 'Lightest metal. Widely used in rechargeable batteries for phones and electric vehicles.'},
+            {number: 4, symbol: 'Be', name: 'Beryllium', mass: '9.012', category: 'alkaline-earth', config: '[He] 2s²', group: 2, period: 2, electrons: [2, 2],
+             description: 'Strong, lightweight metal used in aerospace applications and X-ray windows.'},
+            {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true},
+            {number: 5, symbol: 'B', name: 'Boron', mass: '10.81', category: 'metalloid', config: '[He] 2s² 2p¹', group: 13, period: 2, electrons: [2, 3],
+             description: 'Metalloid used in fiberglass, detergents, and as a neutron absorber in nuclear reactors.'},
+            {number: 6, symbol: 'C', name: 'Carbon', mass: '12.01', category: 'nonmetal', config: '[He] 2s² 2p²', group: 14, period: 2, electrons: [2, 4],
+             description: 'Basis of all organic life. Forms diamonds, graphite, and is essential in steel production.'},
+            {number: 7, symbol: 'N', name: 'Nitrogen', mass: '14.01', category: 'nonmetal', config: '[He] 2s² 2p³', group: 15, period: 2, electrons: [2, 5],
+             description: 'Makes up 78% of Earth\'s atmosphere. Essential for proteins and DNA.'},
+            {number: 8, symbol: 'O', name: 'Oxygen', mass: '16.00', category: 'nonmetal', config: '[He] 2s² 2p⁴', group: 16, period: 2, electrons: [2, 6],
+             description: 'Essential for respiration. Most abundant element in Earth\'s crust.'},
+            {number: 9, symbol: 'F', name: 'Fluorine', mass: '19.00', category: 'halogen', config: '[He] 2s² 2p⁵', group: 17, period: 2, electrons: [2, 7],
+             description: 'Most reactive element. Used in toothpaste and Teflon coatings.'},
+            {number: 10, symbol: 'Ne', name: 'Neon', mass: '20.18', category: 'noble-gas', config: '[He] 2s² 2p⁶', group: 18, period: 2, electrons: [2, 8],
+             description: 'Produces the iconic orange-red glow in neon signs. Inert noble gas.'},
+            
+            // Period 3
+            {number: 11, symbol: 'Na', name: 'Sodium', mass: '22.99', category: 'alkali-metal', config: '[Ne] 3s¹', group: 1, period: 3, electrons: [2, 8, 1],
+             description: 'Highly reactive metal. Essential electrolyte in living organisms. Found in table salt (NaCl).'},
+            {number: 12, symbol: 'Mg', name: 'Magnesium', mass: '24.31', category: 'alkaline-earth', config: '[Ne] 3s²', group: 2, period: 3, electrons: [2, 8, 2],
+             description: 'Lightweight structural metal. Essential for chlorophyll in plants.'},
+            {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true},
+            {number: 13, symbol: 'Al', name: 'Aluminum', mass: '26.98', category: 'post-transition', config: '[Ne] 3s² 3p¹', group: 13, period: 3, electrons: [2, 8, 3],
+             description: 'Most abundant metal in Earth\'s crust. Used in cans, foil, and aircraft.'},
+            {number: 14, symbol: 'Si', name: 'Silicon', mass: '28.09', category: 'metalloid', config: '[Ne] 3s² 3p²', group: 14, period: 3, electrons: [2, 8, 4],
+             description: 'Second most abundant element in crust. Foundation of computer chips and solar cells.'},
+            {number: 15, symbol: 'P', name: 'Phosphorus', mass: '30.97', category: 'nonmetal', config: '[Ne] 3s² 3p³', group: 15, period: 3, electrons: [2, 8, 5],
+             description: 'Essential for DNA, RNA, and ATP. Used in fertilizers and matches.'},
+            {number: 16, symbol: 'S', name: 'Sulfur', mass: '32.07', category: 'nonmetal', config: '[Ne] 3s² 3p⁴', group: 16, period: 3, electrons: [2, 8, 6],
+             description: 'Found in proteins and vitamins. Used in sulfuric acid production.'},
+            {number: 17, symbol: 'Cl', name: 'Chlorine', mass: '35.45', category: 'halogen', config: '[Ne] 3s² 3p⁵', group: 17, period: 3, electrons: [2, 8, 7],
+             description: 'Toxic gas at room temperature. Used for water purification and bleach.'},
+            {number: 18, symbol: 'Ar', name: 'Argon', mass: '39.95', category: 'noble-gas', config: '[Ne] 3s² 3p⁶', group: 18, period: 3, electrons: [2, 8, 8],
+             description: 'Makes up 1% of atmosphere. Used in welding and light bulbs.'},
+            
+            // Period 4
+            {number: 19, symbol: 'K', name: 'Potassium', mass: '39.10', category: 'alkali-metal', config: '[Ar] 4s¹', group: 1, period: 4, electrons: [2, 8, 8, 1],
+             description: 'Essential nutrient for plants and animals. Regulates heart function.'},
+            {number: 20, symbol: 'Ca', name: 'Calcium', mass: '40.08', category: 'alkaline-earth', config: '[Ar] 4s²', group: 2, period: 4, electrons: [2, 8, 8, 2],
+             description: 'Essential for bones and teeth. Fifth most abundant element in crust.'},
+            {number: 21, symbol: 'Sc', name: 'Scandium', mass: '44.96', category: 'transition-metal', config: '[Ar] 3d¹ 4s²', group: 3, period: 4, electrons: [2, 8, 9, 2],
+             description: 'Rare metal used in aerospace alloys and high-intensity lamps.'},
+            {number: 22, symbol: 'Ti', name: 'Titanium', mass: '47.87', category: 'transition-metal', config: '[Ar] 3d² 4s²', group: 4, period: 4, electrons: [2, 8, 10, 2],
+             description: 'Strong, lightweight, corrosion-resistant. Used in aircraft and medical implants.'},
+            {number: 23, symbol: 'V', name: 'Vanadium', mass: '50.94', category: 'transition-metal', config: '[Ar] 3d³ 4s²', group: 5, period: 4, electrons: [2, 8, 11, 2],
+             description: 'Used to strengthen steel. Found in some enzymes.'},
+            {number: 24, symbol: 'Cr', name: 'Chromium', mass: '52.00', category: 'transition-metal', config: '[Ar] 3d⁵ 4s¹', group: 6, period: 4, electrons: [2, 8, 13, 1],
+             description: 'Used for chrome plating and stainless steel. Creates ruby\'s red color.'},
+            {number: 25, symbol: 'Mn', name: 'Manganese', mass: '54.94', category: 'transition-metal', config: '[Ar] 3d⁵ 4s²', group: 7, period: 4, electrons: [2, 8, 13, 2],
+             description: 'Essential for steel production and certain enzymes.'},
+            {number: 26, symbol: 'Fe', name: 'Iron', mass: '55.85', category: 'transition-metal', config: '[Ar] 3d⁶ 4s²', group: 8, period: 4, electrons: [2, 8, 14, 2],
+             description: 'Most used metal. Essential for hemoglobin in blood. Core of Earth is mostly iron.'},
+            {number: 27, symbol: 'Co', name: 'Cobalt', mass: '58.93', category: 'transition-metal', config: '[Ar] 3d⁷ 4s²', group: 9, period: 4, electrons: [2, 8, 15, 2],
+             description: 'Used in rechargeable batteries, superalloys, and blue pigments.'},
+            {number: 28, symbol: 'Ni', name: 'Nickel', mass: '58.69', category: 'transition-metal', config: '[Ar] 3d⁸ 4s²', group: 10, period: 4, electrons: [2, 8, 16, 2],
+             description: 'Used in stainless steel, coins, and rechargeable batteries.'},
+            {number: 29, symbol: 'Cu', name: 'Copper', mass: '63.55', category: 'transition-metal', config: '[Ar] 3d¹⁰ 4s¹', group: 11, period: 4, electrons: [2, 8, 18, 1],
+             description: 'Excellent electrical conductor. Used in wiring, plumbing, and coins.'},
+            {number: 30, symbol: 'Zn', name: 'Zinc', mass: '65.38', category: 'transition-metal', config: '[Ar] 3d¹⁰ 4s²', group: 12, period: 4, electrons: [2, 8, 18, 2],
+             description: 'Used for galvanizing steel. Essential trace element in biology.'},
+            {number: 31, symbol: 'Ga', name: 'Gallium', mass: '69.72', category: 'post-transition', config: '[Ar] 3d¹⁰ 4s² 4p¹', group: 13, period: 4, electrons: [2, 8, 18, 3],
+             description: 'Melts in your hand. Used in semiconductors and LEDs.'},
+            {number: 32, symbol: 'Ge', name: 'Germanium', mass: '72.63', category: 'metalloid', config: '[Ar] 3d¹⁰ 4s² 4p²', group: 14, period: 4, electrons: [2, 8, 18, 4],
+             description: 'Used in fiber optics and infrared optics.'},
+            {number: 33, symbol: 'As', name: 'Arsenic', mass: '74.92', category: 'metalloid', config: '[Ar] 3d¹⁰ 4s² 4p³', group: 15, period: 4, electrons: [2, 8, 18, 5],
+             description: 'Toxic metalloid. Used in semiconductors and wood preservatives.'},
+            {number: 34, symbol: 'Se', name: 'Selenium', mass: '78.97', category: 'nonmetal', config: '[Ar] 3d¹⁰ 4s² 4p⁴', group: 16, period: 4, electrons: [2, 8, 18, 6],
+             description: 'Essential trace element. Used in glass and photocopiers.'},
+            {number: 35, symbol: 'Br', name: 'Bromine', mass: '79.90', category: 'halogen', config: '[Ar] 3d¹⁰ 4s² 4p⁵', group: 17, period: 4, electrons: [2, 8, 18, 7],
+             description: 'Only nonmetal liquid at room temperature. Used in flame retardants.'},
+            {number: 36, symbol: 'Kr', name: 'Krypton', mass: '83.80', category: 'noble-gas', config: '[Ar] 3d¹⁰ 4s² 4p⁶', group: 18, period: 4, electrons: [2, 8, 18, 8],
+             description: 'Used in high-performance light bulbs and lasers.'},
+            
+            // Simplified remaining periods (add electrons array for each)
+            {number: 37, symbol: 'Rb', name: 'Rubidium', mass: '85.47', category: 'alkali-metal', config: '[Kr] 5s¹', group: 1, period: 5, electrons: [2, 8, 18, 8, 1]},
+            {number: 38, symbol: 'Sr', name: 'Strontium', mass: '87.62', category: 'alkaline-earth', config: '[Kr] 5s²', group: 2, period: 5, electrons: [2, 8, 18, 8, 2]},
+            {number: 39, symbol: 'Y', name: 'Yttrium', mass: '88.91', category: 'transition-metal', config: '[Kr] 4d¹ 5s²', group: 3, period: 5, electrons: [2, 8, 18, 9, 2]},
+            {number: 40, symbol: 'Zr', name: 'Zirconium', mass: '91.22', category: 'transition-metal', config: '[Kr] 4d² 5s²', group: 4, period: 5, electrons: [2, 8, 18, 10, 2]},
+            {number: 41, symbol: 'Nb', name: 'Niobium', mass: '92.91', category: 'transition-metal', config: '[Kr] 4d⁴ 5s¹', group: 5, period: 5, electrons: [2, 8, 18, 12, 1]},
+            {number: 42, symbol: 'Mo', name: 'Molybdenum', mass: '95.95', category: 'transition-metal', config: '[Kr] 4d⁵ 5s¹', group: 6, period: 5, electrons: [2, 8, 18, 13, 1]},
+            {number: 43, symbol: 'Tc', name: 'Technetium', mass: '98', category: 'transition-metal', config: '[Kr] 4d⁵ 5s²', group: 7, period: 5, electrons: [2, 8, 18, 13, 2]},
+            {number: 44, symbol: 'Ru', name: 'Ruthenium', mass: '101.1', category: 'transition-metal', config: '[Kr] 4d⁷ 5s¹', group: 8, period: 5, electrons: [2, 8, 18, 15, 1]},
+            {number: 45, symbol: 'Rh', name: 'Rhodium', mass: '102.9', category: 'transition-metal', config: '[Kr] 4d⁸ 5s¹', group: 9, period: 5, electrons: [2, 8, 18, 16, 1]},
+            {number: 46, symbol: 'Pd', name: 'Palladium', mass: '106.4', category: 'transition-metal', config: '[Kr] 4d¹⁰', group: 10, period: 5, electrons: [2, 8, 18, 18]},
+            {number: 47, symbol: 'Ag', name: 'Silver', mass: '107.9', category: 'transition-metal', config: '[Kr] 4d¹⁰ 5s¹', group: 11, period: 5, electrons: [2, 8, 18, 18, 1],
+             description: 'Best electrical and thermal conductor. Used in jewelry, coins, and electronics.'},
+            {number: 48, symbol: 'Cd', name: 'Cadmium', mass: '112.4', category: 'transition-metal', config: '[Kr] 4d¹⁰ 5s²', group: 12, period: 5, electrons: [2, 8, 18, 18, 2]},
+            {number: 49, symbol: 'In', name: 'Indium', mass: '114.8', category: 'post-transition', config: '[Kr] 4d¹⁰ 5s² 5p¹', group: 13, period: 5, electrons: [2, 8, 18, 18, 3]},
+            {number: 50, symbol: 'Sn', name: 'Tin', mass: '118.7', category: 'post-transition', config: '[Kr] 4d¹⁰ 5s² 5p²', group: 14, period: 5, electrons: [2, 8, 18, 18, 4]},
+            {number: 51, symbol: 'Sb', name: 'Antimony', mass: '121.8', category: 'metalloid', config: '[Kr] 4d¹⁰ 5s² 5p³', group: 15, period: 5, electrons: [2, 8, 18, 18, 5]},
+            {number: 52, symbol: 'Te', name: 'Tellurium', mass: '127.6', category: 'metalloid', config: '[Kr] 4d¹⁰ 5s² 5p⁴', group: 16, period: 5, electrons: [2, 8, 18, 18, 6]},
+            {number: 53, symbol: 'I', name: 'Iodine', mass: '126.9', category: 'halogen', config: '[Kr] 4d¹⁰ 5s² 5p⁵', group: 17, period: 5, electrons: [2, 8, 18, 18, 7],
+             description: 'Essential for thyroid function. Used as disinfectant.'},
+            {number: 54, symbol: 'Xe', name: 'Xenon', mass: '131.3', category: 'noble-gas', config: '[Kr] 4d¹⁰ 5s² 5p⁶', group: 18, period: 5, electrons: [2, 8, 18, 18, 8]},
+
+            // Period 6
+            {number: 55, symbol: 'Cs', name: 'Cesium', mass: '132.9', category: 'alkali-metal', config: '[Xe] 6s¹', group: 1, period: 6, electrons: [2, 8, 18, 18, 8, 1]},
+            {number: 56, symbol: 'Ba', name: 'Barium', mass: '137.3', category: 'alkaline-earth', config: '[Xe] 6s²', group: 2, period: 6, electrons: [2, 8, 18, 18, 8, 2]},
+            {number: 57, symbol: 'La', name: 'Lanthanum', mass: '138.9', category: 'lanthanide', config: '[Xe] 5d¹ 6s²', group: 3, period: 6, electrons: [2, 8, 18, 18, 9, 2]},
+            {number: 72, symbol: 'Hf', name: 'Hafnium', mass: '178.5', category: 'transition-metal', config: '[Xe] 4f¹⁴ 5d² 6s²', group: 4, period: 6, electrons: [2, 8, 18, 32, 10, 2]},
+            {number: 73, symbol: 'Ta', name: 'Tantalum', mass: '180.9', category: 'transition-metal', config: '[Xe] 4f¹⁴ 5d³ 6s²', group: 5, period: 6, electrons: [2, 8, 18, 32, 11, 2]},
+            {number: 74, symbol: 'W', name: 'Tungsten', mass: '183.8', category: 'transition-metal', config: '[Xe] 4f¹⁴ 5d⁴ 6s²', group: 6, period: 6, electrons: [2, 8, 18, 32, 12, 2],
+             description: 'Highest melting point of all elements. Used in light bulb filaments.'},
+            {number: 75, symbol: 'Re', name: 'Rhenium', mass: '186.2', category: 'transition-metal', config: '[Xe] 4f¹⁴ 5d⁵ 6s²', group: 7, period: 6, electrons: [2, 8, 18, 32, 13, 2]},
+            {number: 76, symbol: 'Os', name: 'Osmium', mass: '190.2', category: 'transition-metal', config: '[Xe] 4f¹⁴ 5d⁶ 6s²', group: 8, period: 6, electrons: [2, 8, 18, 32, 14, 2]},
+            {number: 77, symbol: 'Ir', name: 'Iridium', mass: '192.2', category: 'transition-metal', config: '[Xe] 4f¹⁴ 5d⁷ 6s²', group: 9, period: 6, electrons: [2, 8, 18, 32, 15, 2]},
+            {number: 78, symbol: 'Pt', name: 'Platinum', mass: '195.1', category: 'transition-metal', config: '[Xe] 4f¹⁴ 5d⁹ 6s¹', group: 10, period: 6, electrons: [2, 8, 18, 32, 17, 1],
+             description: 'Precious metal used in jewelry, catalytic converters, and laboratory equipment.'},
+            {number: 79, symbol: 'Au', name: 'Gold', mass: '197.0', category: 'transition-metal', config: '[Xe] 4f¹⁴ 5d¹⁰ 6s¹', group: 11, period: 6, electrons: [2, 8, 18, 32, 18, 1],
+             description: 'Highly valued precious metal. Excellent conductor, used in jewelry and electronics.'},
+            {number: 80, symbol: 'Hg', name: 'Mercury', mass: '200.6', category: 'transition-metal', config: '[Xe] 4f¹⁴ 5d¹⁰ 6s²', group: 12, period: 6, electrons: [2, 8, 18, 32, 18, 2],
+             description: 'Only metal that is liquid at room temperature. Toxic. Used in thermometers.'},
+            {number: 81, symbol: 'Tl', name: 'Thallium', mass: '204.4', category: 'post-transition', config: '[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹', group: 13, period: 6, electrons: [2, 8, 18, 32, 18, 3]},
+            {number: 82, symbol: 'Pb', name: 'Lead', mass: '207.2', category: 'post-transition', config: '[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²', group: 14, period: 6, electrons: [2, 8, 18, 32, 18, 4],
+             description: 'Dense, soft metal. Used in batteries, radiation shielding. Toxic to humans.'},
+            {number: 83, symbol: 'Bi', name: 'Bismuth', mass: '209.0', category: 'post-transition', config: '[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³', group: 15, period: 6, electrons: [2, 8, 18, 32, 18, 5]},
+            {number: 84, symbol: 'Po', name: 'Polonium', mass: '209', category: 'metalloid', config: '[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴', group: 16, period: 6, electrons: [2, 8, 18, 32, 18, 6]},
+            {number: 85, symbol: 'At', name: 'Astatine', mass: '210', category: 'halogen', config: '[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵', group: 17, period: 6, electrons: [2, 8, 18, 32, 18, 7]},
+            {number: 86, symbol: 'Rn', name: 'Radon', mass: '222', category: 'noble-gas', config: '[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶', group: 18, period: 6, electrons: [2, 8, 18, 32, 18, 8]},
+
+            // Period 7
+            {number: 87, symbol: 'Fr', name: 'Francium', mass: '223', category: 'alkali-metal', config: '[Rn] 7s¹', group: 1, period: 7, electrons: [2, 8, 18, 32, 18, 8, 1]},
+            {number: 88, symbol: 'Ra', name: 'Radium', mass: '226', category: 'alkaline-earth', config: '[Rn] 7s²', group: 2, period: 7, electrons: [2, 8, 18, 32, 18, 8, 2]},
+            {number: 89, symbol: 'Ac', name: 'Actinium', mass: '227', category: 'actinide', config: '[Rn] 6d¹ 7s²', group: 3, period: 7, electrons: [2, 8, 18, 32, 18, 9, 2]},
+            {number: 104, symbol: 'Rf', name: 'Rutherfordium', mass: '267', category: 'transition-metal', config: '[Rn] 5f¹⁴ 6d² 7s²', group: 4, period: 7, electrons: [2, 8, 18, 32, 32, 10, 2]},
+            {number: 105, symbol: 'Db', name: 'Dubnium', mass: '268', category: 'transition-metal', config: '[Rn] 5f¹⁴ 6d³ 7s²', group: 5, period: 7, electrons: [2, 8, 18, 32, 32, 11, 2]},
+            {number: 106, symbol: 'Sg', name: 'Seaborgium', mass: '269', category: 'transition-metal', config: '[Rn] 5f¹⁴ 6d⁴ 7s²', group: 6, period: 7, electrons: [2, 8, 18, 32, 32, 12, 2]},
+            {number: 107, symbol: 'Bh', name: 'Bohrium', mass: '270', category: 'transition-metal', config: '[Rn] 5f¹⁴ 6d⁵ 7s²', group: 7, period: 7, electrons: [2, 8, 18, 32, 32, 13, 2]},
+            {number: 108, symbol: 'Hs', name: 'Hassium', mass: '277', category: 'transition-metal', config: '[Rn] 5f¹⁴ 6d⁶ 7s²', group: 8, period: 7, electrons: [2, 8, 18, 32, 32, 14, 2]},
+            {number: 109, symbol: 'Mt', name: 'Meitnerium', mass: '278', category: 'transition-metal', config: '[Rn] 5f¹⁴ 6d⁷ 7s²', group: 9, period: 7, electrons: [2, 8, 18, 32, 32, 15, 2]},
+            {number: 110, symbol: 'Ds', name: 'Darmstadtium', mass: '281', category: 'transition-metal', config: '[Rn] 5f¹⁴ 6d⁸ 7s²', group: 10, period: 7, electrons: [2, 8, 18, 32, 32, 16, 2]},
+            {number: 111, symbol: 'Rg', name: 'Roentgenium', mass: '282', category: 'transition-metal', config: '[Rn] 5f¹⁴ 6d⁹ 7s²', group: 11, period: 7, electrons: [2, 8, 18, 32, 32, 17, 2]},
+            {number: 112, symbol: 'Cn', name: 'Copernicium', mass: '285', category: 'transition-metal', config: '[Rn] 5f¹⁴ 6d¹⁰ 7s²', group: 12, period: 7, electrons: [2, 8, 18, 32, 32, 18, 2]},
+            {number: 113, symbol: 'Nh', name: 'Nihonium', mass: '286', category: 'post-transition', config: '[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹', group: 13, period: 7, electrons: [2, 8, 18, 32, 32, 18, 3]},
+            {number: 114, symbol: 'Fl', name: 'Flerovium', mass: '289', category: 'post-transition', config: '[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²', group: 14, period: 7, electrons: [2, 8, 18, 32, 32, 18, 4]},
+            {number: 115, symbol: 'Mc', name: 'Moscovium', mass: '290', category: 'post-transition', config: '[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³', group: 15, period: 7, electrons: [2, 8, 18, 32, 32, 18, 5]},
+            {number: 116, symbol: 'Lv', name: 'Livermorium', mass: '293', category: 'post-transition', config: '[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴', group: 16, period: 7, electrons: [2, 8, 18, 32, 32, 18, 6]},
+            {number: 117, symbol: 'Ts', name: 'Tennessine', mass: '294', category: 'halogen', config: '[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵', group: 17, period: 7, electrons: [2, 8, 18, 32, 32, 18, 7]},
+            {number: 118, symbol: 'Og', name: 'Oganesson', mass: '294', category: 'noble-gas', config: '[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶', group: 18, period: 7, electrons: [2, 8, 18, 32, 32, 18, 8]},
+
+            // Spacer rows
+            {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, 
+            {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true},
+            
+            {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, 
+            {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true}, {empty: true},
+
+            // Lanthanides
+            {empty: true}, {empty: true}, {empty: true},
+            {number: 58, symbol: 'Ce', name: 'Cerium', mass: '140.1', category: 'lanthanide', config: '[Xe] 4f¹ 5d¹ 6s²', electrons: [2, 8, 18, 19, 9, 2]},
+            {number: 59, symbol: 'Pr', name: 'Praseodymium', mass: '140.9', category: 'lanthanide', config: '[Xe] 4f³ 6s²', electrons: [2, 8, 18, 21, 8, 2]},
+            {number: 60, symbol: 'Nd', name: 'Neodymium', mass: '144.2', category: 'lanthanide', config: '[Xe] 4f⁴ 6s²', electrons: [2, 8, 18, 22, 8, 2]},
+            {number: 61, symbol: 'Pm', name: 'Promethium', mass: '145', category: 'lanthanide', config: '[Xe] 4f⁵ 6s²', electrons: [2, 8, 18, 23, 8, 2]},
+            {number: 62, symbol: 'Sm', name: 'Samarium', mass: '150.4', category: 'lanthanide', config: '[Xe] 4f⁶ 6s²', electrons: [2, 8, 18, 24, 8, 2]},
+            {number: 63, symbol: 'Eu', name: 'Europium', mass: '152.0', category: 'lanthanide', config: '[Xe] 4f⁷ 6s²', electrons: [2, 8, 18, 25, 8, 2]},
+            {number: 64, symbol: 'Gd', name: 'Gadolinium', mass: '157.3', category: 'lanthanide', config: '[Xe] 4f⁷ 5d¹ 6s²', electrons: [2, 8, 18, 25, 9, 2]},
+            {number: 65, symbol: 'Tb', name: 'Terbium', mass: '158.9', category: 'lanthanide', config: '[Xe] 4f⁹ 6s²', electrons: [2, 8, 18, 27, 8, 2]},
+            {number: 66, symbol: 'Dy', name: 'Dysprosium', mass: '162.5', category: 'lanthanide', config: '[Xe] 4f¹⁰ 6s²', electrons: [2, 8, 18, 28, 8, 2]},
+            {number: 67, symbol: 'Ho', name: 'Holmium', mass: '164.9', category: 'lanthanide', config: '[Xe] 4f¹¹ 6s²', electrons: [2, 8, 18, 29, 8, 2]},
+            {number: 68, symbol: 'Er', name: 'Erbium', mass: '167.3', category: 'lanthanide', config: '[Xe] 4f¹² 6s²', electrons: [2, 8, 18, 30, 8, 2]},
+            {number: 69, symbol: 'Tm', name: 'Thulium', mass: '168.9', category: 'lanthanide', config: '[Xe] 4f¹³ 6s²', electrons: [2, 8, 18, 31, 8, 2]},
+            {number: 70, symbol: 'Yb', name: 'Ytterbium', mass: '173.0', category: 'lanthanide', config: '[Xe] 4f¹⁴ 6s²', electrons: [2, 8, 18, 32, 8, 2]},
+            {number: 71, symbol: 'Lu', name: 'Lutetium', mass: '175.0', category: 'lanthanide', config: '[Xe] 4f¹⁴ 5d¹ 6s²', electrons: [2, 8, 18, 32, 9, 2]},
+
+            // Actinides
+            {empty: true}, {empty: true}, {empty: true},
+            {number: 90, symbol: 'Th', name: 'Thorium', mass: '232.0', category: 'actinide', config: '[Rn] 6d² 7s²', electrons: [2, 8, 18, 32, 18, 10, 2]},
+            {number: 91, symbol: 'Pa', name: 'Protactinium', mass: '231.0', category: 'actinide', config: '[Rn] 5f² 6d¹ 7s²', electrons: [2, 8, 18, 32, 20, 9, 2]},
+            {number: 92, symbol: 'U', name: 'Uranium', mass: '238.0', category: 'actinide', config: '[Rn] 5f³ 6d¹ 7s²', electrons: [2, 8, 18, 32, 21, 9, 2],
+             description: 'Heaviest naturally occurring element. Used in nuclear power and weapons.'},
+            {number: 93, symbol: 'Np', name: 'Neptunium', mass: '237', category: 'actinide', config: '[Rn] 5f⁴ 6d¹ 7s²', electrons: [2, 8, 18, 32, 22, 9, 2]},
+            {number: 94, symbol: 'Pu', name: 'Plutonium', mass: '244', category: 'actinide', config: '[Rn] 5f⁶ 7s²', electrons: [2, 8, 18, 32, 24, 8, 2]},
+            {number: 95, symbol: 'Am', name: 'Americium', mass: '243', category: 'actinide', config: '[Rn] 5f⁷ 7s²', electrons: [2, 8, 18, 32, 25, 8, 2]},
+            {number: 96, symbol: 'Cm', name: 'Curium', mass: '247', category: 'actinide', config: '[Rn] 5f⁷ 6d¹ 7s²', electrons: [2, 8, 18, 32, 25, 9, 2]},
+            {number: 97, symbol: 'Bk', name: 'Berkelium', mass: '247', category: 'actinide', config: '[Rn] 5f⁹ 7s²', electrons: [2, 8, 18, 32, 27, 8, 2]},
+            {number: 98, symbol: 'Cf', name: 'Californium', mass: '251', category: 'actinide', config: '[Rn] 5f¹⁰ 7s²', electrons: [2, 8, 18, 32, 28, 8, 2]},
+            {number: 99, symbol: 'Es', name: 'Einsteinium', mass: '252', category: 'actinide', config: '[Rn] 5f¹¹ 7s²', electrons: [2, 8, 18, 32, 29, 8, 2]},
+            {number: 100, symbol: 'Fm', name: 'Fermium', mass: '257', category: 'actinide', config: '[Rn] 5f¹² 7s²', electrons: [2, 8, 18, 32, 30, 8, 2]},
+            {number: 101, symbol: 'Md', name: 'Mendelevium', mass: '258', category: 'actinide', config: '[Rn] 5f¹³ 7s²', electrons: [2, 8, 18, 32, 31, 8, 2]},
+            {number: 102, symbol: 'No', name: 'Nobelium', mass: '259', category: 'actinide', config: '[Rn] 5f¹⁴ 7s²', electrons: [2, 8, 18, 32, 32, 8, 2]},
+            {number: 103, symbol: 'Lr', name: 'Lawrencium', mass: '266', category: 'actinide', config: '[Rn] 5f¹⁴ 6d¹ 7s²', electrons: [2, 8, 18, 32, 32, 9, 2]},
+        ];
+
+        const table = document.getElementById('periodicTable');
+        const infoPanel = document.getElementById('infoPanel');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+
+        // Create periodic table
+        elements.forEach(element => {
+            const div = document.createElement('div');
+            
+            if (element.empty) {
+                div.className = 'element empty';
+            } else {
+                div.className = `element ${element.category}`;
+                div.innerHTML = `
+                    <div class="number">${element.number}</div>
+                    <div class="symbol">${element.symbol}</div>
+                    <div class="name">${element.name}</div>
+                    <div class="mass">${element.mass}</div>
+                `;
+                
+                div.addEventListener('click', () => showElementInfo(element));
+            }
+            
+            table.appendChild(div);
+        });
+
+        function createAtomVisualization(electrons) {
+            let atomHTML = '<div class="atom-view">';
+            
+            // Create nucleus
+            atomHTML += `<div class="nucleus">${electrons.reduce((a, b) => a + b, 0)}</div>`;
+            
+            // Create electron shells
+            const shellSizes = [60, 100, 140, 180];
+            electrons.forEach((count, shellIndex) => {
+                if (count > 0 && shellIndex < 4) {
+                    atomHTML += `<div class="electron-shell shell-${shellIndex + 1}">`;
+                    
+                    // Place electrons around the shell
+                    for (let i = 0; i < count; i++) {
+                        const angle = (360 / count) * i;
+                        const radius = shellSizes[shellIndex] / 2;
+                        const x = radius * Math.cos(angle * Math.PI / 180);
+                        const y = radius * Math.sin(angle * Math.PI / 180);
+                        
+                        atomHTML += `<div class="electron" style="
+                            left: calc(50% + ${x}px - 5px);
+                            top: calc(50% + ${y}px - 5px);
+                        "></div>`;
+                    }
+                    
+                    atomHTML += '</div>';
+                }
+            });
+            
+            atomHTML += '</div>';
+            
+            // Add shell information
+            atomHTML += '<div class="shell-info">';
+            atomHTML += `<strong>Electron Configuration:</strong><br>`;
+            electrons.forEach((count, index) => {
+                if (count > 0) {
+                    atomHTML += `Shell ${index + 1}: ${count} electron${count > 1 ? 's' : ''}<br>`;
+                }
+            });
+            atomHTML += '</div>';
+            
+            return atomHTML;
+        }
+
+        function showElementInfo(element) {
+            const description = element.description || 'Detailed information coming soon.';
+            
+            infoPanel.innerHTML = `
+                <h2>${element.number}. ${element.name} (${element.symbol})</h2>
+                <div class="info-details">
+                    <div class="detail"><strong>Atomic Number:</strong> ${element.number}</div>
+                    <div class="detail"><strong>Atomic Mass:</strong> ${element.mass} u</div>
+                    <div class="detail"><strong>Category:</strong> ${element.category.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</div>
+                    <div class="detail"><strong>Electron Configuration:</strong> ${element.config}</div>
+                    ${element.group ? `<div class="detail"><strong>Group:</strong> ${element.group} | <strong>Period:</strong> ${element.period}</div>` : ''}
+                    <div class="detail" style="margin-top: 15px; line-height: 1.8;">${description}</div>
+                </div>
+                <div class="atom-container">
+                    ${createAtomVisualization(element.electrons || [2, 8, 8])}
+                </div>
+            `;
+        }
+
+        // Theme Toggle Functionality
+        themeToggle.addEventListener('click', () => {
+            const body = document.body;
+            
+            if (body.classList.contains('dark-mode')) {
+                body.classList.remove('dark-mode');
+                body.classList.add('light-mode');
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'Dark';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.remove('light-mode');
+                body.classList.add('dark-mode');
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'Light';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // Load saved theme preference (default to dark)
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            
+            if (savedTheme === 'light') {
+                document.body.classList.remove('dark-mode');
+                document.body.classList.add('light-mode');
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'Dark';
+            }
+        });
+    </script>
+</body>
+</html>
